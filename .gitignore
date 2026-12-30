@@ -1,0 +1,24 @@
+bin/
+obj/
+/packages/
+riderModule.iml
+/_ReSharper.Caches/
+
+# IDE & OS
+.idea/
+.vs/
+*.user
+*.suo
+.DS_Store
+
+# SalonApp local data & backups
+Data/
+*.db
+*.db-shm
+*.db-wal
+
+# Test results
+TestResults/
+
+# Optional: AI prompt draft files
+prompt*.txt
