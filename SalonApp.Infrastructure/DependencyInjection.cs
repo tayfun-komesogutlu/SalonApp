@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using SalonApp.Core.Interfaces;
 using SalonApp.Core.Options;
 using SalonApp.Infrastructure.Data;
+using SalonApp.Infrastructure.Repositories;
 using SalonApp.Infrastructure.Services;
 
 namespace SalonApp.Infrastructure;
@@ -18,6 +19,10 @@ public static class DependencyInjection
         // Data
         services.AddSingleton<IDbConnectionFactory, SqliteDbConnectionFactory>();
         services.AddTransient<DbInitializer>();
+
+        // Repositories
+        services.AddScoped<IAppointmentRepository, AppointmentRepository>();
+        services.AddScoped<ICustomerRepository, CustomerRepository>();
 
         // Services
         services.AddScoped<IFileStorageService, LocalFileStorageService>();
