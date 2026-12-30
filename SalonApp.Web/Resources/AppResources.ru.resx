@@ -18,19 +18,40 @@
   <data name="Calendar" xml:space="preserve">
     <value>Календарь</value>
   </data>
+  <data name="SmartCalendar" xml:space="preserve">
+    <value>Умный календарь</value>
+  </data>
   <data name="Customers" xml:space="preserve">
     <value>Клиенты</value>
   </data>
+  <data name="Services" xml:space="preserve">
+    <value>Услуги</value>
+  </data>
   <data name="Products" xml:space="preserve">
-    <value>Товары</value>
+    <value>Товары и склад</value>
   </data>
   <data name="CashRegister" xml:space="preserve">
     <value>Касса</value>
+  </data>
+  <data name="Payments" xml:space="preserve">
+    <value>Платежи и касса</value>
   </data>
   <data name="Save" xml:space="preserve">
     <value>Сохранить</value>
   </data>
   <data name="Cancel" xml:space="preserve">
     <value>Отмена</value>
+  </data>
+  <data name="TodayAppointments" xml:space="preserve">
+    <value>Сегодняшние встречи</value>
+  </data>
+  <data name="CriticalStock" xml:space="preserve">
+    <value>Критический запас</value>
+  </data>
+  <data name="DailyRevenue" xml:space="preserve">
+    <value>Дневная выручка</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Язык</value>
   </data>
 </root>

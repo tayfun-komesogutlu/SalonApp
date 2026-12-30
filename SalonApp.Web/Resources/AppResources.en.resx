@@ -18,19 +18,40 @@
   <data name="Calendar" xml:space="preserve">
     <value>Calendar</value>
   </data>
+  <data name="SmartCalendar" xml:space="preserve">
+    <value>Smart Calendar</value>
+  </data>
   <data name="Customers" xml:space="preserve">
     <value>Customers</value>
   </data>
+  <data name="Services" xml:space="preserve">
+    <value>Services</value>
+  </data>
   <data name="Products" xml:space="preserve">
-    <value>Products</value>
+    <value>Products &amp; Stock</value>
   </data>
   <data name="CashRegister" xml:space="preserve">
     <value>Cash Register</value>
+  </data>
+  <data name="Payments" xml:space="preserve">
+    <value>Payments &amp; Cash</value>
   </data>
   <data name="Save" xml:space="preserve">
     <value>Save</value>
   </data>
   <data name="Cancel" xml:space="preserve">
     <value>Cancel</value>
+  </data>
+  <data name="TodayAppointments" xml:space="preserve">
+    <value>Today's Appointments</value>
+  </data>
+  <data name="CriticalStock" xml:space="preserve">
+    <value>Critical Stock</value>
+  </data>
+  <data name="DailyRevenue" xml:space="preserve">
+    <value>Daily Revenue</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Language</value>
   </data>
 </root>

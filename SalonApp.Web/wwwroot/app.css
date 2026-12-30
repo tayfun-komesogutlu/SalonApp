@@ -1,3 +1,9 @@
+html, body {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    background-color: #FAF8F6;
+    color: #2D2A32;
+}
+
 h1:focus {
     outline: none;
 }
@@ -26,4 +32,27 @@ h1:focus {
 
 .darker-border-checkbox.form-check-input {
     border-color: #929292;
+}
+
+.mud-nav-link {
+    border-radius: 12px !important;
+    margin: 4px 12px !important;
+    padding: 10px 16px !important;
+    color: #2D2A32 !important;
+    font-weight: 500 !important;
+}
+
+.mud-nav-link:hover {
+    background-color: #FAF8F6 !important;
+    color: #9E4770 !important;
+}
+
+.mud-nav-link.active {
+    background-color: rgba(158, 71, 112, 0.1) !important;
+    color: #9E4770 !important;
+    font-weight: 600 !important;
+}
+
+.mud-nav-link.active .mud-icon-root {
+    color: #9E4770 !important;
 }

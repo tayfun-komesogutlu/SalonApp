@@ -1,7 +1,58 @@
-﻿@page "/"
+@page "/"
+@inject IStringLocalizer<AppResources> L
+@using System.Globalization
 
-<PageTitle>Home</PageTitle>
+<PageTitle>@L["SmartCalendar"]</PageTitle>
 
-<h1>Hello, world!</h1>
+<div class="mb-6">
+    <MudText Typo="Typo.h4" Class="font-weight-bold" Style="color: #2D2A32; letter-spacing: -0.5px;">@L["SmartCalendar"]</MudText>
+    <MudText Typo="Typo.body2" Class="mt-1" Style="color: #6D6875;">@DateTime.Now.ToString("dd MMMM yyyy, dddd", CultureInfo.CurrentCulture)</MudText>
+</div>
 
-Welcome to your new app.
+<MudGrid Spacing="4">
+    <MudItem xs="12" sm="4">
+        <MudCard Elevation="0" Style="border: 1px solid #EAE6E1; border-radius: 16px; background-color: #FFFFFF;" Class="pa-5">
+            <MudCardContent Class="pa-0">
+                <div class="d-flex justify-space-between align-center">
+                    <div>
+                        <MudText Typo="Typo.subtitle2" Style="color: #6D6875; font-weight: 500;">@L["TodayAppointments"]</MudText>
+                        <MudText Typo="Typo.h3" Class="mt-2 font-weight-bold" Style="color: #2D2A32;">0</MudText>
+                    </div>
+                    <div style="width: 56px; height: 56px; border-radius: 50%; background-color: rgba(158, 71, 112, 0.1); display: flex; align-items: center; justify-content: center;">
+                        <MudIcon Icon="@Icons.Material.Filled.EventAvailable" Style="color: #9E4770; font-size: 28px;" />
+                    </div>
+                </div>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+    <MudItem xs="12" sm="4">
+        <MudCard Elevation="0" Style="border: 1px solid #EAE6E1; border-radius: 16px; background-color: #FFFFFF;" Class="pa-5">
+            <MudCardContent Class="pa-0">
+                <div class="d-flex justify-space-between align-center">
+                    <div>
+                        <MudText Typo="Typo.subtitle2" Style="color: #6D6875; font-weight: 500;">@L["CriticalStock"]</MudText>
+                        <MudText Typo="Typo.h3" Class="mt-2 font-weight-bold" Style="color: #2D2A32;">0</MudText>
+                    </div>
+                    <div style="width: 56px; height: 56px; border-radius: 50%; background-color: rgba(181, 101, 118, 0.1); display: flex; align-items: center; justify-content: center;">
+                        <MudIcon Icon="@Icons.Material.Filled.WarningAmber" Style="color: #B56576; font-size: 28px;" />
+                    </div>
+                </div>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+    <MudItem xs="12" sm="4">
+        <MudCard Elevation="0" Style="border: 1px solid #EAE6E1; border-radius: 16px; background-color: #FFFFFF;" Class="pa-5">
+            <MudCardContent Class="pa-0">
+                <div class="d-flex justify-space-between align-center">
+                    <div>
+                        <MudText Typo="Typo.subtitle2" Style="color: #6D6875; font-weight: 500;">@L["DailyRevenue"]</MudText>
+                        <MudText Typo="Typo.h3" Class="mt-2 font-weight-bold" Style="color: #2D2A32;">0 ₺</MudText>
+                    </div>
+                    <div style="width: 56px; height: 56px; border-radius: 50%; background-color: rgba(109, 104, 117, 0.1); display: flex; align-items: center; justify-content: center;">
+                        <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet" Style="color: #6D6875; font-size: 28px;" />
+                    </div>
+                </div>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+</MudGrid>

@@ -18,19 +18,40 @@
   <data name="Calendar" xml:space="preserve">
     <value>Takvim</value>
   </data>
+  <data name="SmartCalendar" xml:space="preserve">
+    <value>Akıllı Takvim</value>
+  </data>
   <data name="Customers" xml:space="preserve">
     <value>Müşteriler</value>
   </data>
+  <data name="Services" xml:space="preserve">
+    <value>Hizmetler</value>
+  </data>
   <data name="Products" xml:space="preserve">
-    <value>Ürünler</value>
+    <value>Stok &amp; Ürünler</value>
   </data>
   <data name="CashRegister" xml:space="preserve">
     <value>Kasa</value>
+  </data>
+  <data name="Payments" xml:space="preserve">
+    <value>Kasa &amp; Ödemeler</value>
   </data>
   <data name="Save" xml:space="preserve">
     <value>Kaydet</value>
   </data>
   <data name="Cancel" xml:space="preserve">
     <value>İptal</value>
+  </data>
+  <data name="TodayAppointments" xml:space="preserve">
+    <value>Bugünkü Randevular</value>
+  </data>
+  <data name="CriticalStock" xml:space="preserve">
+    <value>Kritik Stok</value>
+  </data>
+  <data name="DailyRevenue" xml:space="preserve">
+    <value>Günlük Ciro</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Dil</value>
   </data>
 </root>
