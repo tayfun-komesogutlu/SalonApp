@@ -23,6 +23,8 @@ public static class DependencyInjection
         // Repositories
         services.AddScoped<IAppointmentRepository, AppointmentRepository>();
         services.AddScoped<ICustomerRepository, CustomerRepository>();
+        services.AddScoped<IProductRepository, ProductRepository>();
+        services.AddScoped<IPaymentRepository, PaymentRepository>();
 
         // Services
         services.AddScoped<IFileStorageService, LocalFileStorageService>();
