@@ -180,4 +180,55 @@
   <data name="Note" xml:space="preserve">
     <value>Примечание</value>
   </data>
+  <data name="NewPayment" xml:space="preserve">
+    <value>Новый платеж</value>
+  </data>
+  <data name="EditPayment" xml:space="preserve">
+    <value>Редактировать платеж</value>
+  </data>
+  <data name="OriginalAmount" xml:space="preserve">
+    <value>Исходная сумма</value>
+  </data>
+  <data name="DiscountAmount" xml:space="preserve">
+    <value>Сумма скидки</value>
+  </data>
+  <data name="FinalAmount" xml:space="preserve">
+    <value>Итоговая сумма</value>
+  </data>
+  <data name="DiscountNote" xml:space="preserve">
+    <value>Примечание к скидке</value>
+  </data>
+  <data name="PaymentMethod" xml:space="preserve">
+    <value>Способ оплаты</value>
+  </data>
+  <data name="PaidAt" xml:space="preserve">
+    <value>Дата платежа</value>
+  </data>
+  <data name="TotalRevenue" xml:space="preserve">
+    <value>Общая выручка</value>
+  </data>
+  <data name="Cash" xml:space="preserve">
+    <value>Наличные</value>
+  </data>
+  <data name="Card" xml:space="preserve">
+    <value>Банковская карта</value>
+  </data>
+  <data name="Transfer" xml:space="preserve">
+    <value>Перевод</value>
+  </data>
+  <data name="PaymentSaved" xml:space="preserve">
+    <value>Платеж успешно сохранен.</value>
+  </data>
+  <data name="PaymentDeleted" xml:space="preserve">
+    <value>Платеж удален.</value>
+  </data>
+  <data name="TotalDiscount" xml:space="preserve">
+    <value>Общая скидка</value>
+  </data>
+  <data name="StartDate" xml:space="preserve">
+    <value>Дата начала</value>
+  </data>
+  <data name="EndDate" xml:space="preserve">
+    <value>Дата окончания</value>
+  </data>
 </root>

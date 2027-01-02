@@ -180,4 +180,55 @@
   <data name="Note" xml:space="preserve">
     <value>Note</value>
   </data>
+  <data name="NewPayment" xml:space="preserve">
+    <value>New Payment</value>
+  </data>
+  <data name="EditPayment" xml:space="preserve">
+    <value>Edit Payment</value>
+  </data>
+  <data name="OriginalAmount" xml:space="preserve">
+    <value>Original Amount</value>
+  </data>
+  <data name="DiscountAmount" xml:space="preserve">
+    <value>Discount Amount</value>
+  </data>
+  <data name="FinalAmount" xml:space="preserve">
+    <value>Final Amount</value>
+  </data>
+  <data name="DiscountNote" xml:space="preserve">
+    <value>Discount Note / Description</value>
+  </data>
+  <data name="PaymentMethod" xml:space="preserve">
+    <value>Payment Method</value>
+  </data>
+  <data name="PaidAt" xml:space="preserve">
+    <value>Payment Date</value>
+  </data>
+  <data name="TotalRevenue" xml:space="preserve">
+    <value>Total Revenue</value>
+  </data>
+  <data name="Cash" xml:space="preserve">
+    <value>Cash</value>
+  </data>
+  <data name="Card" xml:space="preserve">
+    <value>Credit Card</value>
+  </data>
+  <data name="Transfer" xml:space="preserve">
+    <value>Bank Transfer</value>
+  </data>
+  <data name="PaymentSaved" xml:space="preserve">
+    <value>Payment saved successfully.</value>
+  </data>
+  <data name="PaymentDeleted" xml:space="preserve">
+    <value>Payment deleted.</value>
+  </data>
+  <data name="TotalDiscount" xml:space="preserve">
+    <value>Total Discount</value>
+  </data>
+  <data name="StartDate" xml:space="preserve">
+    <value>Start Date</value>
+  </data>
+  <data name="EndDate" xml:space="preserve">
+    <value>End Date</value>
+  </data>
 </root>

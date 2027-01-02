@@ -1,0 +1,63 @@
+@using SalonApp.Core.Enums
+@inject IStringLocalizer<AppResources> L
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6">@(Payment.Id == 0 ? L["NewPayment"] : L["EditPayment"])</MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudForm @ref="_form" @bind-IsValid="_success">
+            <MudGrid>
+                <MudItem xs="12" sm="6">
+                    <MudNumericField @bind-Value="Payment.OriginalAmount" Label="@L["OriginalAmount"]" Variant="Variant.Outlined" Required="true" Min="0m" Adornment="Adornment.Start" AdornmentText="₺" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudNumericField @bind-Value="Payment.DiscountAmount" Label="@L["DiscountAmount"]" Variant="Variant.Outlined" Min="0m" Max="Payment.OriginalAmount" Adornment="Adornment.Start" AdornmentText="₺" />
+                </MudItem>
+                <MudItem xs="12">
+                    <MudText Typo="Typo.body1" Class="font-weight-bold mb-2" Color="Color.Primary">
+                        @L["FinalAmount"]: ₺@(Math.Max(0, Payment.OriginalAmount - Payment.DiscountAmount).ToString("N2"))
+                    </MudText>
+                </MudItem>
+                <MudItem xs="12">
+                    <MudSelect T="PaymentMethod" Label="@L["PaymentMethod"]" @bind-Value="Payment.PaymentMethod" Variant="Variant.Outlined">
+                        <MudSelectItem Value="PaymentMethod.Cash">@L["Cash"]</MudSelectItem>
+                        <MudSelectItem Value="PaymentMethod.Card">@L["Card"]</MudSelectItem>
+                        <MudSelectItem Value="PaymentMethod.Transfer">@L["Transfer"]</MudSelectItem>
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12">
+                    <MudTextField @bind-Value="Payment.DiscountNote" Label="@L["DiscountNote"]" Variant="Variant.Outlined" Lines="2" />
+                </MudItem>
+            </MudGrid>
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">@L["Cancel"]</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="Submit" Disabled="!_success">@L["Save"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; } = default!;
+    [Parameter] public Payment Payment { get; set; } = new() { PaidAt = DateTime.UtcNow };
+
+    private MudForm _form = default!;
+    private bool _success;
+
+    private void Cancel() => MudDialog.Cancel();
+
+    private void Submit()
+    {
+        _form.Validate();
+        if (_success)
+        {
+            if (Payment.DiscountAmount > Payment.OriginalAmount)
+            {
+                Payment.DiscountAmount = Payment.OriginalAmount;
+            }
+            Payment.FinalAmount = Payment.OriginalAmount - Payment.DiscountAmount;
+            MudDialog.Close(DialogResult.Ok(Payment));
+        }
+    }
+}

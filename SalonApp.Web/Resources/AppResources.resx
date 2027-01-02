@@ -180,4 +180,55 @@
   <data name="Note" xml:space="preserve">
     <value>Not</value>
   </data>
+  <data name="NewPayment" xml:space="preserve">
+    <value>Yeni Ödeme</value>
+  </data>
+  <data name="EditPayment" xml:space="preserve">
+    <value>Ödeme Düzenle</value>
+  </data>
+  <data name="OriginalAmount" xml:space="preserve">
+    <value>Orijinal Tutar</value>
+  </data>
+  <data name="DiscountAmount" xml:space="preserve">
+    <value>İndirim Tutarı</value>
+  </data>
+  <data name="FinalAmount" xml:space="preserve">
+    <value>Net Tutar</value>
+  </data>
+  <data name="DiscountNote" xml:space="preserve">
+    <value>İndirim Notu / Açıklama</value>
+  </data>
+  <data name="PaymentMethod" xml:space="preserve">
+    <value>Ödeme Yöntemi</value>
+  </data>
+  <data name="PaidAt" xml:space="preserve">
+    <value>Ödeme Tarihi</value>
+  </data>
+  <data name="TotalRevenue" xml:space="preserve">
+    <value>Toplam Ciro</value>
+  </data>
+  <data name="Cash" xml:space="preserve">
+    <value>Nakit</value>
+  </data>
+  <data name="Card" xml:space="preserve">
+    <value>Kredi Kartı</value>
+  </data>
+  <data name="Transfer" xml:space="preserve">
+    <value>Havale / EFT</value>
+  </data>
+  <data name="PaymentSaved" xml:space="preserve">
+    <value>Ödeme başarıyla kaydedildi.</value>
+  </data>
+  <data name="PaymentDeleted" xml:space="preserve">
+    <value>Ödeme silindi.</value>
+  </data>
+  <data name="TotalDiscount" xml:space="preserve">
+    <value>Toplam İndirim</value>
+  </data>
+  <data name="StartDate" xml:space="preserve">
+    <value>Başlangıç Tarihi</value>
+  </data>
+  <data name="EndDate" xml:space="preserve">
+    <value>Bitiş Tarihi</value>
+  </data>
 </root>

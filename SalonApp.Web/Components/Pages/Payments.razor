@@ -1,0 +1,196 @@
+@page "/payments"
+@inject IPaymentRepository PaymentRepository
+@inject IStringLocalizer<AppResources> L
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+
+<PageTitle>@L["Payments"]</PageTitle>
+
+<div class="d-flex justify-space-between align-center mb-6">
+    <div>
+        <MudText Typo="Typo.h4" Class="font-weight-bold" Style="color: #2D2A32; letter-spacing: -0.5px;">@L["Payments"]</MudText>
+        <MudText Typo="Typo.body2" Class="mt-1" Style="color: #6D6875;">Kasa hareketleri ve ödeme yönetimi</MudText>
+    </div>
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="OpenNewPaymentDialog" Style="border-radius: 12px; text-transform: none;">
+        @L["NewPayment"]
+    </MudButton>
+</div>
+
+<MudGrid Class="mb-6">
+    <MudItem xs="12" sm="4">
+        <MudCard Elevation="0" Style="border: 1px solid #EAE6E1; border-radius: 16px; background-color: #FFFFFF;" Class="pa-4">
+            <div class="d-flex align-center justify-space-between">
+                <div>
+                    <MudText Typo="Typo.body2" Style="color: #6D6875;">@L["TotalRevenue"]</MudText>
+                    <MudText Typo="Typo.h5" Class="font-weight-bold mt-1" Style="color: #2D2A32;">₺@_totalRevenue.ToString("N2")</MudText>
+                </div>
+                <div style="background-color: #F8E8EF; border-radius: 12px; padding: 12px; display: flex; align-items: center; justify-content: center;">
+                    <MudIcon Icon="@Icons.Material.Filled.Payments" Color="Color.Primary" Size="Size.Large" />
+                </div>
+            </div>
+        </MudCard>
+    </MudItem>
+    <MudItem xs="12" sm="4">
+        <MudCard Elevation="0" Style="border: 1px solid #EAE6E1; border-radius: 16px; background-color: #FFFFFF;" Class="pa-4">
+            <div class="d-flex align-center justify-space-between">
+                <div>
+                    <MudText Typo="Typo.body2" Style="color: #6D6875;">@L["Cash"] / @L["Card"]</MudText>
+                    <MudText Typo="Typo.h5" Class="font-weight-bold mt-1" Style="color: #2D2A32;">₺@_cashAndCardTotal.ToString("N2")</MudText>
+                </div>
+                <div style="background-color: #E8F4F8; border-radius: 12px; padding: 12px; display: flex; align-items: center; justify-content: center;">
+                    <MudIcon Icon="@Icons.Material.Filled.PointOfSale" Color="Color.Info" Size="Size.Large" />
+                </div>
+            </div>
+        </MudCard>
+    </MudItem>
+    <MudItem xs="12" sm="4">
+        <MudCard Elevation="0" Style="border: 1px solid #EAE6E1; border-radius: 16px; background-color: #FFFFFF;" Class="pa-4">
+            <div class="d-flex align-center justify-space-between">
+                <div>
+                    <MudText Typo="Typo.body2" Style="color: #6D6875;">@L["TotalDiscount"]</MudText>
+                    <MudText Typo="Typo.h5" Class="font-weight-bold mt-1" Style="color: #2D2A32;">₺@_totalDiscount.ToString("N2")</MudText>
+                </div>
+                <div style="background-color: #FFF4E5; border-radius: 12px; padding: 12px; display: flex; align-items: center; justify-content: center;">
+                    <MudIcon Icon="@Icons.Material.Filled.LocalOffer" Color="Color.Warning" Size="Size.Large" />
+                </div>
+            </div>
+        </MudCard>
+    </MudItem>
+</MudGrid>
+
+<MudCard Elevation="0" Style="border: 1px solid #EAE6E1; border-radius: 16px; background-color: #FFFFFF;" Class="pa-4 mb-4">
+    <MudGrid>
+        <MudItem xs="12" sm="5">
+            <MudDatePicker Label="@L["StartDate"]" @bind-Date="_startDate" Variant="Variant.Outlined" />
+        </MudItem>
+        <MudItem xs="12" sm="5">
+            <MudDatePicker Label="@L["EndDate"]" @bind-Date="_endDate" Variant="Variant.Outlined" />
+        </MudItem>
+        <MudItem xs="12" sm="2" Class="d-flex align-center">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" OnClick="LoadPaymentsAsync" Style="border-radius: 8px; height: 56px; text-transform: none;">
+                Filtrele
+            </MudButton>
+        </MudItem>
+    </MudGrid>
+</MudCard>
+
+<MudCard Elevation="0" Style="border: 1px solid #EAE6E1; border-radius: 16px; background-color: #FFFFFF;" Class="pa-0">
+    <MudTable Items="_payments" Dense="true" Hover="true" Breakpoint="Breakpoint.Sm" Elevation="0">
+        <HeaderContent>
+            <MudTh>@L["PaidAt"]</MudTh>
+            <MudTh>@L["OriginalAmount"]</MudTh>
+            <MudTh>@L["DiscountAmount"]</MudTh>
+            <MudTh>@L["FinalAmount"]</MudTh>
+            <MudTh>@L["PaymentMethod"]</MudTh>
+            <MudTh>@L["DiscountNote"]</MudTh>
+            <MudTh Style="text-align: right;">@L["Actions"]</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="@L["PaidAt"]">
+                <MudText Typo="Typo.body2" Style="color: #2D2A32;">@DateTime.Parse(context.PaidAt.ToString()).ToString("dd.MM.yyyy HH:mm")</MudText>
+            </MudTd>
+            <MudTd DataLabel="@L["OriginalAmount"]">
+                <MudText Typo="Typo.body2" Style="color: #6D6875;">₺@context.OriginalAmount.ToString("N2")</MudText>
+            </MudTd>
+            <MudTd DataLabel="@L["DiscountAmount"]">
+                <MudText Typo="Typo.body2" Style="color: #D9534F;">₺@context.DiscountAmount.ToString("N2")</MudText>
+            </MudTd>
+            <MudTd DataLabel="@L["FinalAmount"]">
+                <MudText Typo="Typo.body1" Class="font-weight-bold" Style="color: #2D2A32;">₺@context.FinalAmount.ToString("N2")</MudText>
+            </MudTd>
+            <MudTd DataLabel="@L["PaymentMethod"]">
+                <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary">@context.PaymentMethod</MudChip>
+            </MudTd>
+            <MudTd DataLabel="@L["DiscountNote"]">
+                <MudText Typo="Typo.body2" Style="color: #6D6875;">@context.DiscountNote</MudText>
+            </MudTd>
+            <MudTd DataLabel="@L["Actions"]" Style="text-align: right;">
+                <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" Color="Color.Default" OnClick="() => OpenEditPaymentDialog(context)" />
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" OnClick="() => DeletePayment(context)" />
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText Typo="Typo.body2" Class="pa-4" Color="Color.Secondary">Ödeme kaydı bulunamadı.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+</MudCard>
+
+@code {
+    private IEnumerable<Payment> _payments = new List<Payment>();
+    private DateTime? _startDate = DateTime.Today.AddDays(-30);
+    private DateTime? _endDate = DateTime.Today.AddDays(1);
+    private decimal _totalRevenue;
+    private decimal _cashAndCardTotal;
+    private decimal _totalDiscount;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPaymentsAsync();
+    }
+
+    private async Task LoadPaymentsAsync()
+    {
+        var start = _startDate ?? DateTime.MinValue;
+        var end = _endDate ?? DateTime.MaxValue;
+
+        _payments = await PaymentRepository.GetByDateRangeAsync(start, end);
+        _totalRevenue = await PaymentRepository.GetTotalRevenueByDateRangeAsync(start, end);
+        _totalDiscount = _payments.Sum(p => p.DiscountAmount);
+        _cashAndCardTotal = _payments.Where(p => p.PaymentMethod == PaymentMethod.Cash || p.PaymentMethod == PaymentMethod.Card).Sum(p => p.FinalAmount);
+    }
+
+    private async Task OpenNewPaymentDialog()
+    {
+        var parameters = new DialogParameters<PaymentDialog> { { x => x.Payment, new Payment() } };
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Small, FullWidth = true };
+        var dialog = await DialogService.ShowAsync<PaymentDialog>(L["NewPayment"], parameters, options);
+        var result = await dialog.Result;
+
+        if (result != null && !result.Canceled && result.Data is Payment newPayment)
+        {
+            await PaymentRepository.AddAsync(newPayment);
+            Snackbar.Add(L["PaymentSaved"], Severity.Success);
+            await LoadPaymentsAsync();
+        }
+    }
+
+    private async Task OpenEditPaymentDialog(Payment payment)
+    {
+        var parameters = new DialogParameters<PaymentDialog> { { x => x.Payment, new Payment 
+        { 
+            Id = payment.Id, 
+            AppointmentId = payment.AppointmentId, 
+            OriginalAmount = payment.OriginalAmount, 
+            DiscountAmount = payment.DiscountAmount, 
+            FinalAmount = payment.FinalAmount, 
+            DiscountNote = payment.DiscountNote, 
+            PaymentMethod = payment.PaymentMethod, 
+            PaidAt = payment.PaidAt 
+        } } };
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Small, FullWidth = true };
+        var dialog = await DialogService.ShowAsync<PaymentDialog>(L["EditPayment"], parameters, options);
+        var result = await dialog.Result;
+
+        if (result != null && !result.Canceled && result.Data is Payment updatedPayment)
+        {
+            await PaymentRepository.UpdateAsync(updatedPayment);
+            Snackbar.Add(L["PaymentSaved"], Severity.Success);
+            await LoadPaymentsAsync();
+        }
+    }
+
+    private async Task DeletePayment(Payment payment)
+    {
+        bool? confirmed = await DialogService.ShowMessageBox(
+            "Ödeme Sil",
+            "Bu ödeme kaydını silmek istediğinize emin misiniz?",
+            yesText: "Sil", cancelText: "İptal");
+
+        if (confirmed == true)
+        {
+            await PaymentRepository.DeleteAsync(payment.Id);
+            Snackbar.Add(L["PaymentDeleted"], Severity.Success);
+            await LoadPaymentsAsync();
+        }
+    }
+}
