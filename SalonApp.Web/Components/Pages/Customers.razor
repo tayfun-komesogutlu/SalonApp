@@ -1,0 +1,129 @@
+@page "/customers"
+@inject ICustomerRepository CustomerRepository
+@inject IStringLocalizer<AppResources> L
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+
+<PageTitle>@L["Customers"]</PageTitle>
+
+<div class="d-flex justify-space-between align-center mb-6">
+    <div>
+        <MudText Typo="Typo.h4" Class="font-weight-bold" Style="color: #2D2A32; letter-spacing: -0.5px;">@L["Customers"]</MudText>
+        <MudText Typo="Typo.body2" Class="mt-1" Style="color: #6D6875;">Salon müşterileri ve teknik formül geçmişi yönetimi</MudText>
+    </div>
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="OpenNewCustomerDialog" Style="border-radius: 12px; text-transform: none;">
+        @L["NewCustomer"]
+    </MudButton>
+</div>
+
+<MudCard Elevation="0" Style="border: 1px solid #EAE6E1; border-radius: 16px; background-color: #FFFFFF;" Class="pa-4 mb-4">
+    <MudTextField @bind-Value="_searchString" TextChanged="@(async (string s) => await OnSearchChanged(s))" Placeholder="@L["SearchCustomer"]" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Variant="Variant.Outlined" Clearable="true" Immediate="true" />
+</MudCard>
+
+<MudCard Elevation="0" Style="border: 1px solid #EAE6E1; border-radius: 16px; background-color: #FFFFFF;" Class="pa-0">
+    <MudTable Items="_customers" Dense="true" Hover="true" Breakpoint="Breakpoint.Sm" Elevation="0">
+        <HeaderContent>
+            <MudTh>@L["FullName"]</MudTh>
+            <MudTh>@L["Phone"]</MudTh>
+            <MudTh Style="text-align: right;">@L["Actions"]</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="FullName">
+                <MudText Typo="Typo.body1" Class="font-weight-medium" Style="color: #2D2A32;">@context.FullName</MudText>
+            </MudTd>
+            <MudTd DataLabel="Phone">
+                <MudText Typo="Typo.body2" Style="color: #6D6875;">@context.Phone</MudText>
+            </MudTd>
+            <MudTd DataLabel="Actions" Style="text-align: right;">
+                <MudButton Variant="Variant.Outlined" Size="Size.Small" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Science" OnClick="() => OpenNotesDialog(context)" Class="mr-2" Style="border-radius: 8px; text-transform: none;">
+                    @L["Details"]
+                </MudButton>
+                <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" Color="Color.Default" OnClick="() => OpenEditCustomerDialog(context)" />
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" OnClick="() => DeleteCustomer(context)" />
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText Typo="Typo.body2" Class="pa-4" Color="Color.Secondary">Kayıtlı müşteri bulunamadı.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+</MudCard>
+
+@code {
+    private IEnumerable<User> _customers = new List<User>();
+    private string _searchString = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCustomersAsync();
+    }
+
+    private async Task LoadCustomersAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_searchString))
+        {
+            _customers = await CustomerRepository.GetAllCustomersAsync();
+        }
+        else
+        {
+            _customers = await CustomerRepository.SearchAsync(_searchString);
+        }
+    }
+
+    private async Task OnSearchChanged(string value)
+    {
+        _searchString = value;
+        await LoadCustomersAsync();
+    }
+
+    private async Task OpenNewCustomerDialog()
+    {
+        var parameters = new DialogParameters<CustomerDialog> { { x => x.Customer, new User { Role = UserRole.Customer } } };
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Small, FullWidth = true };
+        var dialog = await DialogService.ShowAsync<CustomerDialog>("Yeni Müşteri", parameters, options);
+        var result = await dialog.Result;
+
+        if (result != null && !result.Canceled && result.Data is User newCustomer)
+        {
+            await CustomerRepository.AddAsync(newCustomer);
+            Snackbar.Add(L["CustomerSaved"], Severity.Success);
+            await LoadCustomersAsync();
+        }
+    }
+
+    private async Task OpenEditCustomerDialog(User customer)
+    {
+        var parameters = new DialogParameters<CustomerDialog> { { x => x.Customer, new User { Id = customer.Id, FullName = customer.FullName, Phone = customer.Phone, Role = customer.Role } } };
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Small, FullWidth = true };
+        var dialog = await DialogService.ShowAsync<CustomerDialog>("Müşteri Düzenle", parameters, options);
+        var result = await dialog.Result;
+
+        if (result != null && !result.Canceled && result.Data is User updatedCustomer)
+        {
+            await CustomerRepository.UpdateAsync(updatedCustomer);
+            Snackbar.Add(L["CustomerSaved"], Severity.Success);
+            await LoadCustomersAsync();
+        }
+    }
+
+    private async Task OpenNotesDialog(User customer)
+    {
+        var parameters = new DialogParameters<CustomerNotesDialog> { { x => x.Customer, customer } };
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
+        await DialogService.ShowAsync<CustomerNotesDialog>("Teknik Notlar", parameters, options);
+    }
+
+    private async Task DeleteCustomer(User customer)
+    {
+        bool? confirmed = await DialogService.ShowMessageBox(
+            "Müşteri Sil",
+            $"{customer.FullName} adlı müşteriyi silmek istediğinize emin misiniz?",
+            yesText: "Sil", cancelText: "İptal");
+
+        if (confirmed == true)
+        {
+            await CustomerRepository.DeleteAsync(customer.Id);
+            Snackbar.Add(L["CustomerDeleted"], Severity.Success);
+            await LoadCustomersAsync();
+        }
+    }
+}

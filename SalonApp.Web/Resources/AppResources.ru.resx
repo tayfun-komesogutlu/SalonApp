@@ -34,7 +34,7 @@
     <value>Касса</value>
   </data>
   <data name="Payments" xml:space="preserve">
-    <value>Платежи и касса</value>
+    <value>Касса и платежи</value>
   </data>
   <data name="Save" xml:space="preserve">
     <value>Сохранить</value>
@@ -43,15 +43,75 @@
     <value>Отмена</value>
   </data>
   <data name="TodayAppointments" xml:space="preserve">
-    <value>Сегодняшние встречи</value>
+    <value>Записи на сегодня</value>
   </data>
   <data name="CriticalStock" xml:space="preserve">
     <value>Критический запас</value>
   </data>
   <data name="DailyRevenue" xml:space="preserve">
-    <value>Дневная выручка</value>
+    <value>Выручка за день</value>
   </data>
   <data name="Language" xml:space="preserve">
     <value>Язык</value>
+  </data>
+  <data name="NewCustomer" xml:space="preserve">
+    <value>Новый клиент</value>
+  </data>
+  <data name="EditCustomer" xml:space="preserve">
+    <value>Редактировать клиента</value>
+  </data>
+  <data name="SearchCustomer" xml:space="preserve">
+    <value>Поиск по имени или телефону...</value>
+  </data>
+  <data name="FullName" xml:space="preserve">
+    <value>ФИО</value>
+  </data>
+  <data name="Phone" xml:space="preserve">
+    <value>Телефон</value>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>Действия</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Редактировать</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>Формулы и заметки</value>
+  </data>
+  <data name="TechnicalNotes" xml:space="preserve">
+    <value>Технические заметки и формулы</value>
+  </data>
+  <data name="FormulaText" xml:space="preserve">
+    <value>Формула / Детали процедуры</value>
+  </data>
+  <data name="ExtraNotes" xml:space="preserve">
+    <value>Дополнительные заметки</value>
+  </data>
+  <data name="RecordDate" xml:space="preserve">
+    <value>Дата</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Добавить</value>
+  </data>
+  <data name="Success" xml:space="preserve">
+    <value>Успешно</value>
+  </data>
+  <data name="CustomerSaved" xml:space="preserve">
+    <value>Клиент успешно сохранен.</value>
+  </data>
+  <data name="CustomerDeleted" xml:space="preserve">
+    <value>Клиент удален.</value>
+  </data>
+  <data name="NoteAdded" xml:space="preserve">
+    <value>Техническая заметка добавлена.</value>
+  </data>
+  <data name="NoteDeleted" xml:space="preserve">
+    <value>Техническая заметка удалена.</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Ошибка</value>
   </data>
 </root>

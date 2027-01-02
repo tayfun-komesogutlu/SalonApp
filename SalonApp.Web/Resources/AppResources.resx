@@ -54,4 +54,64 @@
   <data name="Language" xml:space="preserve">
     <value>Dil</value>
   </data>
+  <data name="NewCustomer" xml:space="preserve">
+    <value>Yeni Müşteri</value>
+  </data>
+  <data name="EditCustomer" xml:space="preserve">
+    <value>Müşteri Düzenle</value>
+  </data>
+  <data name="SearchCustomer" xml:space="preserve">
+    <value>Ad veya telefon ile ara...</value>
+  </data>
+  <data name="FullName" xml:space="preserve">
+    <value>Ad Soyad</value>
+  </data>
+  <data name="Phone" xml:space="preserve">
+    <value>Telefon</value>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>İşlemler</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Düzenle</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Sil</value>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>Formüller &amp; Notlar</value>
+  </data>
+  <data name="TechnicalNotes" xml:space="preserve">
+    <value>Teknik Notlar &amp; Boya Formülleri</value>
+  </data>
+  <data name="FormulaText" xml:space="preserve">
+    <value>Boya Formülü / İşlem Detayı</value>
+  </data>
+  <data name="ExtraNotes" xml:space="preserve">
+    <value>Ek Notlar</value>
+  </data>
+  <data name="RecordDate" xml:space="preserve">
+    <value>Tarih</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Ekle</value>
+  </data>
+  <data name="Success" xml:space="preserve">
+    <value>Başarılı</value>
+  </data>
+  <data name="CustomerSaved" xml:space="preserve">
+    <value>Müşteri başarıyla kaydedildi.</value>
+  </data>
+  <data name="CustomerDeleted" xml:space="preserve">
+    <value>Müşteri silindi.</value>
+  </data>
+  <data name="NoteAdded" xml:space="preserve">
+    <value>Teknik not eklendi.</value>
+  </data>
+  <data name="NoteDeleted" xml:space="preserve">
+    <value>Teknik not silindi.</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Hata</value>
+  </data>
 </root>

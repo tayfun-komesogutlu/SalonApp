@@ -1,0 +1,91 @@
+@inject ICustomerRepository CustomerRepository
+@inject IStringLocalizer<AppResources> L
+@inject ISnackbar Snackbar
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6">@Customer.FullName - @L["TechnicalNotes"]</MudText>
+    </TitleContent>
+    <DialogContent>
+        <div style="max-height: 60vh; overflow-y: auto;" class="pr-2">
+            <!-- New Note Form -->
+            <MudCard Elevation="0" Style="border: 1px solid #EAE6E1; border-radius: 12px; background-color: #FAF8F6;" Class="pa-4 mb-4">
+                <MudText Typo="Typo.subtitle2" Class="font-weight-bold mb-3" Style="color: #9E4770;">@L["Add"] @L["TechnicalNotes"]</MudText>
+                <MudTextField @bind-Value="_newNote.FormulaText" Label="@L["FormulaText"]" Variant="Variant.Outlined" Lines="2" Class="mb-3" />
+                <MudTextField @bind-Value="_newNote.ExtraNotes" Label="@L["ExtraNotes"]" Variant="Variant.Outlined" Lines="1" Class="mb-3" />
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveNote" Disabled="string.IsNullOrWhiteSpace(_newNote.FormulaText)">@L["Add"]</MudButton>
+            </MudCard>
+
+            <!-- Notes List -->
+            @if (_notes == null)
+            {
+                <MudProgressCircular Indeterminate="true" />
+            }
+            else if (!_notes.Any())
+            {
+                <MudText Typo="Typo.body2" Color="Color.Secondary">Kayıtlı teknik not bulunamadı.</MudText>
+            }
+            else
+            {
+                @foreach (var note in _notes)
+                {
+                    <MudCard Elevation="0" Style="border: 1px solid #EAE6E1; border-radius: 12px;" Class="pa-3 mb-3">
+                        <div class="d-flex justify-space-between align-center mb-1">
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">@note.RecordDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</MudText>
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" OnClick="() => DeleteNote(note.Id)" />
+                        </div>
+                        <MudText Typo="Typo.body1" Class="font-weight-medium">@note.FormulaText</MudText>
+                        @if (!string.IsNullOrEmpty(note.ExtraNotes))
+                        {
+                            <MudText Typo="Typo.body2" Class="mt-1" Color="Color.Secondary">@note.ExtraNotes</MudText>
+                        }
+                    </MudCard>
+                }
+            }
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Close" Variant="Variant.Text">Kapat</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; } = default!;
+    [Parameter] public User Customer { get; set; } = default!;
+
+    private IEnumerable<TechnicalNote>? _notes;
+    private TechnicalNote _newNote = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadNotesAsync();
+    }
+
+    private async Task LoadNotesAsync()
+    {
+        _notes = await CustomerRepository.GetTechnicalNotesByCustomerIdAsync(Customer.Id);
+    }
+
+    private async Task SaveNote()
+    {
+        if (string.IsNullOrWhiteSpace(_newNote.FormulaText)) return;
+
+        _newNote.CustomerId = Customer.Id;
+        _newNote.RecordDate = DateTime.UtcNow;
+
+        await CustomerRepository.AddTechnicalNoteAsync(_newNote);
+        Snackbar.Add(L["NoteAdded"], Severity.Success);
+
+        _newNote = new();
+        await LoadNotesAsync();
+    }
+
+    private async Task DeleteNote(int id)
+    {
+        await CustomerRepository.DeleteTechnicalNoteAsync(id);
+        Snackbar.Add(L["NoteDeleted"], Severity.Success);
+        await LoadNotesAsync();
+    }
+
+    private void Close() => MudDialog.Close();
+}
