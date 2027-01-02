@@ -1,0 +1,176 @@
+@page "/products"
+@inject IProductRepository ProductRepository
+@inject IStringLocalizer<AppResources> L
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+
+<PageTitle>@L["Products"]</PageTitle>
+
+<div class="d-flex justify-space-between align-center mb-6">
+    <div>
+        <MudText Typo="Typo.h4" Class="font-weight-bold" Style="color: #2D2A32; letter-spacing: -0.5px;">@L["Products"]</MudText>
+        <MudText Typo="Typo.body2" Class="mt-1" Style="color: #6D6875;">Salon ürün envanteri ve stok hareketleri yönetimi</MudText>
+    </div>
+    <div class="d-flex align-center gap-4">
+        <MudSwitch Value="_showOnlyLowStock" ValueChanged="@(async (bool b) => await OnLowStockChanged(b))" Color="Color.Error" Label="@L["OnlyLowStock"]" T="bool" />
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="OpenNewProductDialog" Style="border-radius: 12px; text-transform: none;">
+            @L["NewProduct"]
+        </MudButton>
+    </div>
+</div>
+
+<MudCard Elevation="0" Style="border: 1px solid #EAE6E1; border-radius: 16px; background-color: #FFFFFF;" Class="pa-4 mb-4">
+    <MudTextField @bind-Value="_searchString" TextChanged="@(async (string s) => await OnSearchChanged(s))" Placeholder="@L["SearchProduct"]" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Variant="Variant.Outlined" Clearable="true" Immediate="true" />
+</MudCard>
+
+<MudCard Elevation="0" Style="border: 1px solid #EAE6E1; border-radius: 16px; background-color: #FFFFFF;" Class="pa-0">
+    <MudTable Items="_products" Dense="true" Hover="true" Breakpoint="Breakpoint.Sm" Elevation="0">
+        <HeaderContent>
+            <MudTh>@L["ProductName"]</MudTh>
+            <MudTh>@L["SkuOrBarcode"]</MudTh>
+            <MudTh>@L["SalePrice"]</MudTh>
+            <MudTh>@L["StockQuantity"]</MudTh>
+            <MudTh Style="text-align: right;">@L["Actions"]</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="@L["ProductName"]">
+                <MudText Typo="Typo.body1" Class="font-weight-medium" Style="color: #2D2A32;">@context.Name</MudText>
+                @if (context.StockQuantity <= context.CriticalLevel)
+                {
+                    <MudChip T="string" Size="Size.Small" Color="Color.Error" Variant="Variant.Text" Class="mt-n1 ml-n2">@L["CriticalStock"]</MudChip>
+                }
+            </MudTd>
+            <MudTd DataLabel="@L["SkuOrBarcode"]">
+                <MudText Typo="Typo.body2" Style="color: #6D6875;">@context.SkuOrBarcode</MudText>
+            </MudTd>
+            <MudTd DataLabel="@L["SalePrice"]">
+                <MudText Typo="Typo.body2" Style="color: #2D2A32;">₺@context.SalePrice.ToString("N2")</MudText>
+            </MudTd>
+            <MudTd DataLabel="@L["StockQuantity"]">
+                <MudText Typo="Typo.body1" Class="@(context.StockQuantity <= context.CriticalLevel ? "text-error font-weight-bold" : "")">
+                    @context.StockQuantity
+                </MudText>
+            </MudTd>
+            <MudTd DataLabel="@L["Actions"]" Style="text-align: right;">
+                <MudButton Variant="Variant.Outlined" Size="Size.Small" Color="Color.Secondary" StartIcon="@Icons.Material.Filled.History" OnClick="() => OpenStockMovementDialog(context)" Class="mr-2" Style="border-radius: 8px; text-transform: none;">
+                    @L["StockMovement"]
+                </MudButton>
+                <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" Color="Color.Default" OnClick="() => OpenEditProductDialog(context)" />
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" OnClick="() => DeleteProduct(context)" />
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText Typo="Typo.body2" Class="pa-4" Color="Color.Secondary">Ürün bulunamadı.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+</MudCard>
+
+@code {
+    private IEnumerable<Product> _products = new List<Product>();
+    private string _searchString = string.Empty;
+    private bool _showOnlyLowStock;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProductsAsync();
+    }
+
+    private async Task LoadProductsAsync()
+    {
+        if (_showOnlyLowStock)
+        {
+            _products = await ProductRepository.GetLowStockAsync();
+        }
+        else
+        {
+            _products = await ProductRepository.GetAllAsync();
+        }
+
+        if (!string.IsNullOrWhiteSpace(_searchString))
+        {
+            _products = _products.Where(p => p.Name.Contains(_searchString, StringComparison.OrdinalIgnoreCase) || (p.SkuOrBarcode?.Contains(_searchString, StringComparison.OrdinalIgnoreCase) ?? false)).ToList();
+        }
+    }
+
+    private async Task OnSearchChanged(string value)
+    {
+        _searchString = value;
+        await LoadProductsAsync();
+    }
+
+    private async Task OnLowStockChanged(bool value)
+    {
+        _showOnlyLowStock = value;
+        await LoadProductsAsync();
+    }
+
+    private async Task OpenNewProductDialog()
+    {
+        var parameters = new DialogParameters<ProductDialog> { { x => x.Product, new Product() } };
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Small, FullWidth = true };
+        var dialog = await DialogService.ShowAsync<ProductDialog>(L["NewProduct"], parameters, options);
+        var result = await dialog.Result;
+
+        if (result != null && !result.Canceled && result.Data is Product newProduct)
+        {
+            await ProductRepository.AddAsync(newProduct);
+            Snackbar.Add(L["ProductSaved"], Severity.Success);
+            await LoadProductsAsync();
+        }
+    }
+
+    private async Task OpenEditProductDialog(Product product)
+    {
+        var parameters = new DialogParameters<ProductDialog> { { x => x.Product, new Product 
+        { 
+            Id = product.Id, 
+            Name = product.Name, 
+            SkuOrBarcode = product.SkuOrBarcode, 
+            SalePrice = product.SalePrice, 
+            StockQuantity = product.StockQuantity, 
+            CriticalLevel = product.CriticalLevel, 
+            IsForSale = product.IsForSale, 
+            IsActive = product.IsActive 
+        } } };
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Small, FullWidth = true };
+        var dialog = await DialogService.ShowAsync<ProductDialog>(L["EditProduct"], parameters, options);
+        var result = await dialog.Result;
+
+        if (result != null && !result.Canceled && result.Data is Product updatedProduct)
+        {
+            await ProductRepository.UpdateAsync(updatedProduct);
+            Snackbar.Add(L["ProductSaved"], Severity.Success);
+            await LoadProductsAsync();
+        }
+    }
+
+    private async Task OpenStockMovementDialog(Product product)
+    {
+        var parameters = new DialogParameters<StockMovementDialog> { { x => x.Product, product } };
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.ExtraSmall, FullWidth = true };
+        var dialog = await DialogService.ShowAsync<StockMovementDialog>(L["StockMovement"], parameters, options);
+        var result = await dialog.Result;
+
+        if (result != null && !result.Canceled && result.Data is StockMovement movement)
+        {
+            await ProductRepository.AddStockMovementAsync(movement);
+            Snackbar.Add(L["StockMovementSaved"], Severity.Success);
+            await LoadProductsAsync();
+        }
+    }
+
+    private async Task DeleteProduct(Product product)
+    {
+        bool? confirmed = await DialogService.ShowMessageBox(
+            "Ürün Sil",
+            $"{product.Name} adlı ürünü silmek istediğinize emin misiniz?",
+            yesText: "Sil", cancelText: "İptal");
+
+        if (confirmed == true)
+        {
+            await ProductRepository.DeleteAsync(product.Id);
+            Snackbar.Add("Ürün silindi.", Severity.Success);
+            await LoadProductsAsync();
+        }
+    }
+}

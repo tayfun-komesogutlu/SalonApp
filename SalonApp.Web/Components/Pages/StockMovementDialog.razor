@@ -1,0 +1,54 @@
+@using SalonApp.Core.Enums
+@inject IStringLocalizer<AppResources> L
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6">@L["StockMovement"] - @Product.Name</MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudForm @ref="_form" @bind-IsValid="_success">
+            <MudSelect T="StockMovementType" Label="@L["MovementType"]" @bind-Value="_movement.MovementType" Variant="Variant.Outlined" Class="mb-4">
+                <MudSelectItem Value="StockMovementType.Purchase">@L["Purchase"]</MudSelectItem>
+                <MudSelectItem Value="StockMovementType.Sale">@L["Sale"]</MudSelectItem>
+                <MudSelectItem Value="StockMovementType.SalonUsage">@L["SalonUsage"]</MudSelectItem>
+                <MudSelectItem Value="StockMovementType.Adjustment">@L["Adjustment"]</MudSelectItem>
+            </MudSelect>
+
+            <MudNumericField @bind-Value="_quantity" Label="@L["QuantityChange"]" Variant="Variant.Outlined" Required="true" Class="mb-4" HelperText="Pozitif (+) giriş, Negatif (-) çıkış" />
+
+            <MudTextField @bind-Value="_movement.Note" Label="@L["Note"]" Variant="Variant.Outlined" Lines="2" />
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">@L["Cancel"]</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="Submit" Disabled="!_success">@L["Save"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; } = default!;
+    [Parameter] public Product Product { get; set; } = default!;
+
+    private StockMovement _movement = new() { MovementType = StockMovementType.Purchase };
+    private int _quantity = 1;
+    private MudForm _form = default!;
+    private bool _success;
+
+    protected override void OnInitialized()
+    {
+        _movement.ProductId = Product.Id;
+    }
+
+    private void Cancel() => MudDialog.Cancel();
+
+    private void Submit()
+    {
+        _form.Validate();
+        if (_success)
+        {
+            _movement.QuantityChange = _quantity;
+            _movement.CreatedAt = DateTime.UtcNow;
+            MudDialog.Close(DialogResult.Ok(_movement));
+        }
+    }
+}

@@ -114,4 +114,70 @@
   <data name="Error" xml:space="preserve">
     <value>Ошибка</value>
   </data>
+  <data name="Product" xml:space="preserve">
+    <value>Товар</value>
+  </data>
+  <data name="NewProduct" xml:space="preserve">
+    <value>Новый товар</value>
+  </data>
+  <data name="EditProduct" xml:space="preserve">
+    <value>Редактировать товар</value>
+  </data>
+  <data name="ProductName" xml:space="preserve">
+    <value>Название товара</value>
+  </data>
+  <data name="SkuOrBarcode" xml:space="preserve">
+    <value>Штрихкод / SKU</value>
+  </data>
+  <data name="SalePrice" xml:space="preserve">
+    <value>Цена продажи</value>
+  </data>
+  <data name="StockQuantity" xml:space="preserve">
+    <value>Текущий запас</value>
+  </data>
+  <data name="CriticalLevel" xml:space="preserve">
+    <value>Критический уровень</value>
+  </data>
+  <data name="IsForSale" xml:space="preserve">
+    <value>В продаже</value>
+  </data>
+  <data name="IsActive" xml:space="preserve">
+    <value>Активен</value>
+  </data>
+  <data name="StockMovement" xml:space="preserve">
+    <value>Движение запасов</value>
+  </data>
+  <data name="MovementType" xml:space="preserve">
+    <value>Тип операции</value>
+  </data>
+  <data name="QuantityChange" xml:space="preserve">
+    <value>Изменение количества</value>
+  </data>
+  <data name="OnlyLowStock" xml:space="preserve">
+    <value>Только критический запас</value>
+  </data>
+  <data name="ProductSaved" xml:space="preserve">
+    <value>Товар успешно сохранен.</value>
+  </data>
+  <data name="StockMovementSaved" xml:space="preserve">
+    <value>Движение запасов обработано.</value>
+  </data>
+  <data name="Purchase" xml:space="preserve">
+    <value>Закупка</value>
+  </data>
+  <data name="Sale" xml:space="preserve">
+    <value>Продажа</value>
+  </data>
+  <data name="SalonUsage" xml:space="preserve">
+    <value>Использование в салоне</value>
+  </data>
+  <data name="Adjustment" xml:space="preserve">
+    <value>Корректировка</value>
+  </data>
+  <data name="SearchProduct" xml:space="preserve">
+    <value>Поиск по названию или штрихкоду...</value>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>Примечание</value>
+  </data>
 </root>

@@ -114,4 +114,70 @@
   <data name="Error" xml:space="preserve">
     <value>Error</value>
   </data>
+  <data name="Product" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="NewProduct" xml:space="preserve">
+    <value>New Product</value>
+  </data>
+  <data name="EditProduct" xml:space="preserve">
+    <value>Edit Product</value>
+  </data>
+  <data name="ProductName" xml:space="preserve">
+    <value>Product Name</value>
+  </data>
+  <data name="SkuOrBarcode" xml:space="preserve">
+    <value>Barcode / SKU</value>
+  </data>
+  <data name="SalePrice" xml:space="preserve">
+    <value>Sale Price</value>
+  </data>
+  <data name="StockQuantity" xml:space="preserve">
+    <value>Stock Quantity</value>
+  </data>
+  <data name="CriticalLevel" xml:space="preserve">
+    <value>Critical Level</value>
+  </data>
+  <data name="IsForSale" xml:space="preserve">
+    <value>Is For Sale</value>
+  </data>
+  <data name="IsActive" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="StockMovement" xml:space="preserve">
+    <value>Stock Movement</value>
+  </data>
+  <data name="MovementType" xml:space="preserve">
+    <value>Movement Type</value>
+  </data>
+  <data name="QuantityChange" xml:space="preserve">
+    <value>Quantity Change</value>
+  </data>
+  <data name="OnlyLowStock" xml:space="preserve">
+    <value>Low Stock Only</value>
+  </data>
+  <data name="ProductSaved" xml:space="preserve">
+    <value>Product saved successfully.</value>
+  </data>
+  <data name="StockMovementSaved" xml:space="preserve">
+    <value>Stock movement processed.</value>
+  </data>
+  <data name="Purchase" xml:space="preserve">
+    <value>Purchase</value>
+  </data>
+  <data name="Sale" xml:space="preserve">
+    <value>Sale</value>
+  </data>
+  <data name="SalonUsage" xml:space="preserve">
+    <value>Salon Usage</value>
+  </data>
+  <data name="Adjustment" xml:space="preserve">
+    <value>Adjustment</value>
+  </data>
+  <data name="SearchProduct" xml:space="preserve">
+    <value>Search by name or barcode...</value>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>Note</value>
+  </data>
 </root>
