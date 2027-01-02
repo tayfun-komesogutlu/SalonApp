@@ -1,0 +1,148 @@
+@using SalonApp.Core.Entities
+@using SalonApp.Core.Enums
+@using SalonApp.Core.Interfaces
+@inject ICustomerRepository CustomerRepository
+@inject IAppointmentRepository AppointmentRepository
+@inject IStringLocalizer<AppResources> L
+@inject ISnackbar Snackbar
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6">@(Appointment.Id == 0 ? L["NewAppointment"] : L["EditAppointment"])</MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudForm @ref="_form" @bind-IsValid="_success">
+            <MudGrid>
+                <MudItem xs="12">
+                    <MudSelect T="int" Label="@L["Customer"]" @bind-Value="Appointment.CustomerId" Variant="Variant.Outlined" Required="true">
+                        @foreach (var customer in _customers)
+                        {
+                            <MudSelectItem Value="@customer.Id">@customer.FullName (@customer.Phone)</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudSelect T="int" Label="@L["Staff"]" @bind-Value="Appointment.StaffId" Variant="Variant.Outlined" Required="true">
+                        @foreach (var staff in _staffList)
+                        {
+                            <MudSelectItem Value="@staff.Id">@staff.FullName</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudSelect T="int" Label="@L["Service"]" @bind-Value="Appointment.ServiceId" Variant="Variant.Outlined" Required="true" SelectedValuesChanged="OnServiceChanged">
+                        @foreach (var service in _services)
+                        {
+                            <MudSelectItem Value="@service.Id">@service.Name (@service.DurationMinutes dk - ₺@service.DefaultPrice)</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudDatePicker Label="@L["StartDate"]" Date="_startDate" DateChanged="OnStartDateChanged" Variant="Variant.Outlined" Required="true" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField @bind-Value="_timeString" Label="@L["StartTime"]" Variant="Variant.Outlined" HelperText="Örn: 10:30" Required="true" />
+                </MudItem>
+                <MudItem xs="12">
+                    <MudSelect T="AppointmentStatus" Label="@L["Status"]" @bind-Value="Appointment.Status" Variant="Variant.Outlined">
+                        <MudSelectItem Value="AppointmentStatus.Pending">@L["Pending"]</MudSelectItem>
+                        <MudSelectItem Value="AppointmentStatus.InProgress">@L["InProgress"]</MudSelectItem>
+                        <MudSelectItem Value="AppointmentStatus.Completed">@L["Completed"]</MudSelectItem>
+                        <MudSelectItem Value="AppointmentStatus.Cancelled">@L["Cancelled"]</MudSelectItem>
+                        <MudSelectItem Value="AppointmentStatus.NoShow">@L["NoShow"]</MudSelectItem>
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12">
+                    <MudTextField @bind-Value="Appointment.Notes" Label="@L["Note"]" Variant="Variant.Outlined" Lines="2" />
+                </MudItem>
+            </MudGrid>
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">@L["Cancel"]</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="Submit" Disabled="!_success">@L["Save"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] MudDialogInstance MudDialog { get; set; } = default!;
+    [Parameter] public Appointment Appointment { get; set; } = new() { StartTime = DateTime.Now, EndTime = DateTime.Now.AddMinutes(30) };
+    [Parameter] public IEnumerable<User> Customers { get; set; } = new List<User>();
+    [Parameter] public IEnumerable<User> StaffList { get; set; } = new List<User>();
+    [Parameter] public IEnumerable<ServiceItem> Services { get; set; } = new List<ServiceItem>();
+
+    private IEnumerable<User> _customers => Customers;
+    private IEnumerable<User> _staffList => StaffList;
+    private IEnumerable<ServiceItem> _services => Services;
+
+    private MudForm _form = default!;
+    private bool _success;
+    private DateTime? _startDate = DateTime.Today;
+    private string _timeString = "10:00";
+
+    protected override void OnInitialized()
+    {
+        if (Appointment.Id != 0)
+        {
+            _startDate = Appointment.StartTime.Date;
+            _timeString = Appointment.StartTime.ToString("HH:mm");
+        }
+        else
+        {
+            Appointment.StartTime = DateTime.Today.AddHours(10);
+            Appointment.EndTime = Appointment.StartTime.AddMinutes(30);
+        }
+    }
+
+    private void OnStartDateChanged(DateTime? date)
+    {
+        _startDate = date;
+        UpdateTimes();
+    }
+
+    private void OnServiceChanged()
+    {
+        var service = _services.FirstOrDefault(s => s.Id == Appointment.ServiceId);
+        if (service != null)
+        {
+            UpdateTimes();
+        }
+    }
+
+    private void UpdateTimes()
+    {
+        if (_startDate.HasValue && TimeSpan.TryParse(_timeString, out var time))
+        {
+            Appointment.StartTime = _startDate.Value.Date + time;
+            var service = _services.FirstOrDefault(s => s.Id == Appointment.ServiceId);
+            int duration = service?.DurationMinutes ?? 30;
+            Appointment.EndTime = Appointment.StartTime.AddMinutes(duration);
+        }
+    }
+
+    private void Cancel() => MudDialog.Cancel();
+
+    private async Task Submit()
+    {
+        _form.Validate();
+        if (_success)
+        {
+            UpdateTimes();
+
+            // Conflict check
+            bool hasConflict = await AppointmentRepository.HasConflictAsync(Appointment.StaffId, Appointment.StartTime, Appointment.EndTime, Appointment.Id == 0 ? null : Appointment.Id);
+            if (hasConflict)
+            {
+                Snackbar.Add(L["AppointmentConflict"], Severity.Error);
+                return;
+            }
+
+            if (Appointment.CreatedAt == default)
+            {
+                Appointment.CreatedAt = DateTime.UtcNow;
+            }
+
+            MudDialog.Close(DialogResult.Ok(Appointment));
+        }
+    }
+}

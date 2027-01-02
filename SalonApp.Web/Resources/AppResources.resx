@@ -231,4 +231,61 @@
   <data name="EndDate" xml:space="preserve">
     <value>Bitiş Tarihi</value>
   </data>
+  <data name="NewAppointment" xml:space="preserve">
+    <value>Yeni Randevu</value>
+  </data>
+  <data name="EditAppointment" xml:space="preserve">
+    <value>Randevu Düzenle</value>
+  </data>
+  <data name="Customer" xml:space="preserve">
+    <value>Müşteri</value>
+  </data>
+  <data name="Staff" xml:space="preserve">
+    <value>Personel</value>
+  </data>
+  <data name="Service" xml:space="preserve">
+    <value>Hizmet</value>
+  </data>
+  <data name="StartTime" xml:space="preserve">
+    <value>Başlangıç Saati</value>
+  </data>
+  <data name="EndTime" xml:space="preserve">
+    <value>Bitiş Saati</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Durum</value>
+  </data>
+  <data name="AppointmentSaved" xml:space="preserve">
+    <value>Randevu başarıyla kaydedildi.</value>
+  </data>
+  <data name="AppointmentDeleted" xml:space="preserve">
+    <value>Randevu silindi.</value>
+  </data>
+  <data name="AppointmentConflict" xml:space="preserve">
+    <value>Seçilen saat aralığında bu personelin başka bir randevusu bulunmaktadır (Çakışma!).</value>
+  </data>
+  <data name="Pending" xml:space="preserve">
+    <value>Bekliyor</value>
+  </data>
+  <data name="InProgress" xml:space="preserve">
+    <value>Devam Ediyor</value>
+  </data>
+  <data name="Completed" xml:space="preserve">
+    <value>Tamamlandı</value>
+  </data>
+  <data name="Cancelled" xml:space="preserve">
+    <value>İptal Edildi</value>
+  </data>
+  <data name="NoShow" xml:space="preserve">
+    <value>Gelmedi</value>
+  </data>
+  <data name="SelectCustomer" xml:space="preserve">
+    <value>Müşteri Seçin</value>
+  </data>
+  <data name="SelectStaff" xml:space="preserve">
+    <value>Personel Seçin</value>
+  </data>
+  <data name="SelectService" xml:space="preserve">
+    <value>Hizmet Seçin</value>
+  </data>
 </root>

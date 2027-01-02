@@ -231,4 +231,61 @@
   <data name="EndDate" xml:space="preserve">
     <value>Дата окончания</value>
   </data>
+  <data name="NewAppointment" xml:space="preserve">
+    <value>Новая запись</value>
+  </data>
+  <data name="EditAppointment" xml:space="preserve">
+    <value>Редактировать запись</value>
+  </data>
+  <data name="Customer" xml:space="preserve">
+    <value>Клиент</value>
+  </data>
+  <data name="Staff" xml:space="preserve">
+    <value>Мастер</value>
+  </data>
+  <data name="Service" xml:space="preserve">
+    <value>Услуга</value>
+  </data>
+  <data name="StartTime" xml:space="preserve">
+    <value>Время начала</value>
+  </data>
+  <data name="EndTime" xml:space="preserve">
+    <value>Время окончания</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Статус</value>
+  </data>
+  <data name="AppointmentSaved" xml:space="preserve">
+    <value>Запись успешно сохранена.</value>
+  </data>
+  <data name="AppointmentDeleted" xml:space="preserve">
+    <value>Запись удалена.</value>
+  </data>
+  <data name="AppointmentConflict" xml:space="preserve">
+    <value>У этого мастера уже есть запись на выбранное время (Конфликт!).</value>
+  </data>
+  <data name="Pending" xml:space="preserve">
+    <value>Ожидает</value>
+  </data>
+  <data name="InProgress" xml:space="preserve">
+    <value>Выполняется</value>
+  </data>
+  <data name="Completed" xml:space="preserve">
+    <value>Завершено</value>
+  </data>
+  <data name="Cancelled" xml:space="preserve">
+    <value>Отменено</value>
+  </data>
+  <data name="NoShow" xml:space="preserve">
+    <value>Не явился</value>
+  </data>
+  <data name="SelectCustomer" xml:space="preserve">
+    <value>Выберите клиента</value>
+  </data>
+  <data name="SelectStaff" xml:space="preserve">
+    <value>Выберите мастера</value>
+  </data>
+  <data name="SelectService" xml:space="preserve">
+    <value>Выберите услугу</value>
+  </data>
 </root>

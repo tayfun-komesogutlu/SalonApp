@@ -1,22 +1,41 @@
 @page "/"
+@inject IAppointmentRepository AppointmentRepository
+@inject IProductRepository ProductRepository
+@inject IPaymentRepository PaymentRepository
+@inject ICustomerRepository CustomerRepository
 @inject IStringLocalizer<AppResources> L
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
 @using System.Globalization
+@using SalonApp.Core.Entities
+@using SalonApp.Core.Enums
+@using Dapper
 
 <PageTitle>@L["SmartCalendar"]</PageTitle>
 
-<div class="mb-6">
-    <MudText Typo="Typo.h4" Class="font-weight-bold" Style="color: #2D2A32; letter-spacing: -0.5px;">@L["SmartCalendar"]</MudText>
-    <MudText Typo="Typo.body2" Class="mt-1" Style="color: #6D6875;">@DateTime.Now.ToString("dd MMMM yyyy, dddd", CultureInfo.CurrentCulture)</MudText>
+<div class="d-flex justify-space-between align-center mb-6">
+    <div>
+        <MudText Typo="Typo.h4" Class="font-weight-bold" Style="color: #2D2A32; letter-spacing: -0.5px;">@L["SmartCalendar"]</MudText>
+        <MudText Typo="Typo.body2" Class="mt-1" Style="color: #6D6875;">@_selectedDate.ToString("dd MMMM yyyy, dddd", CultureInfo.CurrentCulture)</MudText>
+    </div>
+    <div class="d-flex align-center gap-2">
+        <MudButton Variant="Variant.Outlined" Size="Size.Small" OnClick="() => ChangeDate(-1)">Önceki Gün</MudButton>
+        <MudButton Variant="Variant.Outlined" Size="Size.Small" OnClick="() => ChangeDate(0)">Bugün</MudButton>
+        <MudButton Variant="Variant.Outlined" Size="Size.Small" OnClick="() => ChangeDate(1)">Sonraki Gün</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="OpenNewAppointmentDialog" Style="border-radius: 12px; text-transform: none; margin-left: 8px;">
+            @L["NewAppointment"]
+        </MudButton>
+    </div>
 </div>
 
-<MudGrid Spacing="4">
+<MudGrid Spacing="4" Class="mb-6">
     <MudItem xs="12" sm="4">
         <MudCard Elevation="0" Style="border: 1px solid #EAE6E1; border-radius: 16px; background-color: #FFFFFF;" Class="pa-5">
             <MudCardContent Class="pa-0">
                 <div class="d-flex justify-space-between align-center">
                     <div>
                         <MudText Typo="Typo.subtitle2" Style="color: #6D6875; font-weight: 500;">@L["TodayAppointments"]</MudText>
-                        <MudText Typo="Typo.h3" Class="mt-2 font-weight-bold" Style="color: #2D2A32;">0</MudText>
+                        <MudText Typo="Typo.h3" Class="mt-2 font-weight-bold" Style="color: #2D2A32;">@_todayAppointmentsCount</MudText>
                     </div>
                     <div style="width: 56px; height: 56px; border-radius: 50%; background-color: rgba(158, 71, 112, 0.1); display: flex; align-items: center; justify-content: center;">
                         <MudIcon Icon="@Icons.Material.Filled.EventAvailable" Style="color: #9E4770; font-size: 28px;" />
@@ -31,7 +50,7 @@
                 <div class="d-flex justify-space-between align-center">
                     <div>
                         <MudText Typo="Typo.subtitle2" Style="color: #6D6875; font-weight: 500;">@L["CriticalStock"]</MudText>
-                        <MudText Typo="Typo.h3" Class="mt-2 font-weight-bold" Style="color: #2D2A32;">0</MudText>
+                        <MudText Typo="Typo.h3" Class="mt-2 font-weight-bold" Style="color: #2D2A32;">@_criticalStockCount</MudText>
                     </div>
                     <div style="width: 56px; height: 56px; border-radius: 50%; background-color: rgba(181, 101, 118, 0.1); display: flex; align-items: center; justify-content: center;">
                         <MudIcon Icon="@Icons.Material.Filled.WarningAmber" Style="color: #B56576; font-size: 28px;" />
@@ -46,7 +65,7 @@
                 <div class="d-flex justify-space-between align-center">
                     <div>
                         <MudText Typo="Typo.subtitle2" Style="color: #6D6875; font-weight: 500;">@L["DailyRevenue"]</MudText>
-                        <MudText Typo="Typo.h3" Class="mt-2 font-weight-bold" Style="color: #2D2A32;">0 ₺</MudText>
+                        <MudText Typo="Typo.h3" Class="mt-2 font-weight-bold" Style="color: #2D2A32;">₺@_dailyRevenue.ToString("N2")</MudText>
                     </div>
                     <div style="width: 56px; height: 56px; border-radius: 50%; background-color: rgba(109, 104, 117, 0.1); display: flex; align-items: center; justify-content: center;">
                         <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet" Style="color: #6D6875; font-size: 28px;" />
@@ -56,3 +75,242 @@
         </MudCard>
     </MudItem>
 </MudGrid>
+
+<MudCard Elevation="0" Style="border: 1px solid #EAE6E1; border-radius: 16px; background-color: #FFFFFF;" Class="pa-4 mb-4">
+    <MudDatePicker Label="Tarih Seç" Date="_pickerDate" DateChanged="OnPickerDateChanged" Variant="Variant.Outlined" />
+</MudCard>
+
+<MudCard Elevation="0" Style="border: 1px solid #EAE6E1; border-radius: 16px; background-color: #FFFFFF;" Class="pa-0">
+    <MudTable Items="_appointments" Dense="true" Hover="true" Breakpoint="Breakpoint.Sm" Elevation="0">
+        <HeaderContent>
+            <MudTh>@L["StartTime"]</MudTh>
+            <MudTh>@L["Customer"]</MudTh>
+            <MudTh>@L["Staff"]</MudTh>
+            <MudTh>@L["Service"]</MudTh>
+            <MudTh>@L["Status"]</MudTh>
+            <MudTh>@L["Note"]</MudTh>
+            <MudTh Style="text-align: right;">@L["Actions"]</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="@L["StartTime"]">
+                <MudText Typo="Typo.body1" Class="font-weight-bold" Style="color: #2D2A32;">
+                    @context.StartTime.ToString("HH:mm") - @context.EndTime.ToString("HH:mm")
+                </MudText>
+            </MudTd>
+            <MudTd DataLabel="@L["Customer"]">
+                <MudText Typo="Typo.body1" Style="color: #2D2A32;">@GetCustomerName(context.CustomerId)</MudText>
+            </MudTd>
+            <MudTd DataLabel="@L["Staff"]">
+                <MudText Typo="Typo.body2" Style="color: #6D6875;">@GetStaffName(context.StaffId)</MudText>
+            </MudTd>
+            <MudTd DataLabel="@L["Service"]">
+                <MudText Typo="Typo.body2" Style="color: #6D6875;">@GetServiceName(context.ServiceId)</MudText>
+            </MudTd>
+            <MudTd DataLabel="@L["Status"]">
+                <MudChip T="string" Size="Size.Small" Color="@GetStatusColor(context.Status)" Variant="Variant.Filled">
+                    @context.Status
+                </MudChip>
+            </MudTd>
+            <MudTd DataLabel="@L["Note"]">
+                <MudText Typo="Typo.body2" Style="color: #6D6875;">@context.Notes</MudText>
+            </MudTd>
+            <MudTd DataLabel="@L["Actions"]" Style="text-align: right;">
+                <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" Color="Color.Default" OnClick="() => OpenEditAppointmentDialog(context)" />
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" OnClick="() => DeleteAppointment(context)" />
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText Typo="Typo.body2" Class="pa-4" Color="Color.Secondary">Bu tarihte randevu bulunamadı.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+</MudCard>
+
+@code {
+    private DateTime _selectedDate = DateTime.Today;
+    private DateTime? _pickerDate = DateTime.Today;
+    private int _todayAppointmentsCount;
+    private int _criticalStockCount;
+    private decimal _dailyRevenue;
+
+    private IEnumerable<Appointment> _appointments = new List<Appointment>();
+    private List<User> _customers = new();
+    private List<User> _staffList = new();
+    private List<ServiceItem> _services = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadLookupDataAsync();
+        await LoadDashboardDataAsync();
+        await LoadAppointmentsForSelectedDateAsync();
+    }
+
+    private async Task LoadLookupDataAsync()
+    {
+        _customers = (await CustomerRepository.GetAllCustomersAsync()).ToList();
+        
+        // We can query users and services via a connection factory or Dapper
+        var dbPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SalonApp", "salon.db");
+        // Or better, let's use IDbConnectionFactory if injected or use CustomerRepository connection
+        // Let's create connection factory using configuration or directly
+        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { {"ConnectionStrings:DefaultConnection", $"Data Source={Path.Combine(AppContext.BaseDirectory, "Data", "salon.db")}"} }).Build();
+        // Actually, let's use an injected IDbConnectionFactory if available, or create SqliteDbConnectionFactory
+        var connectionFactory = new SalonApp.Infrastructure.Data.SqliteDbConnectionFactory(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { {"ConnectionStrings:DefaultConnection", $"Data Source={Path.Combine(Directory.GetCurrentDirectory(), "SalonApp.Infrastructure", "Data", "salon.db")}"} }).Build());
+
+        try
+        {
+            using var connection = connectionFactory.CreateConnection();
+            var users = await connection.QueryAsync<User>("SELECT * FROM Users");
+            _staffList = users.Where(u => u.Role == UserRole.Staff || u.Role == UserRole.Admin).ToList();
+            _services = (await connection.QueryAsync<ServiceItem>("SELECT * FROM Services WHERE IsActive = 1")).ToList();
+        }
+        catch
+        {
+            // Fallback or empty lists if db not found at design time
+        }
+    }
+
+    private async Task LoadDashboardDataAsync()
+    {
+        var todayStart = DateTime.Today;
+        var todayEnd = DateTime.Today.AddDays(1).AddTicks(-1);
+
+        var todayAppts = await AppointmentRepository.GetByDateRangeAndStaffAsync(todayStart, todayEnd);
+        _todayAppointmentsCount = todayAppts.Count(a => a.Status != AppointmentStatus.Cancelled);
+
+        var lowStock = await ProductRepository.GetLowStockAsync();
+        _criticalStockCount = lowStock.Count();
+
+        _dailyRevenue = await PaymentRepository.GetTotalRevenueByDateRangeAsync(todayStart, todayEnd);
+    }
+
+    private async Task LoadAppointmentsForSelectedDateAsync()
+    {
+        var start = _selectedDate.Date;
+        var end = _selectedDate.Date.AddDays(1).AddTicks(-1);
+        _appointments = await AppointmentRepository.GetByDateRangeAndStaffAsync(start, end);
+    }
+
+    private async Task ChangeDate(int days)
+    {
+        if (days == 0)
+        {
+            _selectedDate = DateTime.Today;
+        }
+        else
+        {
+            _selectedDate = _selectedDate.AddDays(days);
+        }
+        _pickerDate = _selectedDate;
+        await LoadAppointmentsForSelectedDateAsync();
+    }
+
+    private async Task OnPickerDateChanged(DateTime? date)
+    {
+        if (date.HasValue)
+        {
+            _selectedDate = date.Value;
+            _pickerDate = date;
+            await LoadAppointmentsForSelectedDateAsync();
+        }
+    }
+
+    private string GetCustomerName(int customerId)
+    {
+        var customer = _customers.FirstOrDefault(c => c.Id == customerId);
+        return customer?.FullName ?? $"Müşteri #{customerId}";
+    }
+
+    private string GetStaffName(int staffId)
+    {
+        var staff = _staffList.FirstOrDefault(s => s.Id == staffId);
+        return staff?.FullName ?? $"Personel #{staffId}";
+    }
+
+    private string GetServiceName(int serviceId)
+    {
+        var service = _services.FirstOrDefault(s => s.Id == serviceId);
+        return service?.Name ?? $"Hizmet #{serviceId}";
+    }
+
+    private Color GetStatusColor(AppointmentStatus status) => status switch
+    {
+        AppointmentStatus.Pending => Color.Warning,
+        AppointmentStatus.InProgress => Color.Info,
+        AppointmentStatus.Completed => Color.Success,
+        AppointmentStatus.Cancelled => Color.Error,
+        AppointmentStatus.NoShow => Color.Default,
+        _ => Color.Default
+    };
+
+    private async Task OpenNewAppointmentDialog()
+    {
+        var parameters = new DialogParameters<AppointmentDialog>
+        {
+            { x => x.Appointment, new Appointment() },
+            { x => x.Customers, _customers },
+            { x => x.StaffList, _staffList },
+            { x => x.Services, _services }
+        };
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Small, FullWidth = true };
+        var dialog = await DialogService.ShowAsync<AppointmentDialog>(L["NewAppointment"], parameters, options);
+        var result = await dialog.Result;
+
+        if (result != null && !result.Canceled && result.Data is Appointment newAppt)
+        {
+            await AppointmentRepository.AddAsync(newAppt);
+            Snackbar.Add(L["AppointmentSaved"], Severity.Success);
+            await LoadDashboardDataAsync();
+            await LoadAppointmentsForSelectedDateAsync();
+        }
+    }
+
+    private async Task OpenEditAppointmentDialog(Appointment appointment)
+    {
+        var parameters = new DialogParameters<AppointmentDialog>
+        {
+            { x => x.Appointment, new Appointment 
+                { 
+                    Id = appointment.Id, 
+                    CustomerId = appointment.CustomerId, 
+                    StaffId = appointment.StaffId, 
+                    ServiceId = appointment.ServiceId, 
+                    StartTime = appointment.StartTime, 
+                    EndTime = appointment.EndTime, 
+                    Status = appointment.Status, 
+                    Notes = appointment.Notes, 
+                    CreatedAt = appointment.CreatedAt 
+                } 
+            },
+            { x => x.Customers, _customers },
+            { x => x.StaffList, _staffList },
+            { x => x.Services, _services }
+        };
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Small, FullWidth = true };
+        var dialog = await DialogService.ShowAsync<AppointmentDialog>(L["EditAppointment"], parameters, options);
+        var result = await dialog.Result;
+
+        if (result != null && !result.Canceled && result.Data is Appointment updatedAppt)
+        {
+            await AppointmentRepository.UpdateAsync(updatedAppt);
+            Snackbar.Add(L["AppointmentSaved"], Severity.Success);
+            await LoadDashboardDataAsync();
+            await LoadAppointmentsForSelectedDateAsync();
+        }
+    }
+
+    private async Task DeleteAppointment(Appointment appointment)
+    {
+        bool? confirmed = await DialogService.ShowMessageBox(
+            "Randevu Sil",
+            "Bu randevuyu silmek istediğinize emin misiniz?",
+            yesText: "Sil", cancelText: "İptal");
+
+        if (confirmed == true)
+        {
+            await AppointmentRepository.DeleteAsync(appointment.Id);
+            Snackbar.Add(L["AppointmentDeleted"], Severity.Success);
+            await LoadDashboardDataAsync();
+            await LoadAppointmentsForSelectedDateAsync();
+        }
+    }
+}
